@@ -22,8 +22,8 @@ One vault, default `none` auth (loopback only), Ollama embeddings. That is enoug
 |---|---|---|
 | `cacheDir` | string, `.obsidian-tc` | Where per-vault SQLite caches, traces, and spools live |
 | `vaults` | array, min 1 | Vault registry (see below) |
-| `auth` | object | `none` or `jwt` (no OAuth in v1.0) |
-| `acl` | object | **Global** access-control block (not per-vault) |
+| `auth` | object | `none` or `jwt` (HS256 **or** asymmetric RS256/ES256/EdDSA via JWKS) |
+| `acl` | object | Root access-control block; each vault may override via `vaults[].acl` |
 | `embeddings` | object | Provider, model, dimensions |
 | `transports` | object | `stdio` (default on) and `http` |
 | `governor` | `{ maxResponseBytes: 1_000_000 }` | Response size ceiling |
@@ -31,7 +31,12 @@ One vault, default `none` auth (loopback only), Ollama embeddings. That is enoug
 | `observability` | object | `otel` / `prometheus` / `morgiana` / `retention` |
 | `plur` | object (optional) | Global plur read-proxy endpoint |
 | `idempotencyTtlSeconds` | int, `86400` | Idempotency key lifetime |
+| `idempotencyReclaimSeconds` | int, `60` | Reclaim window for a crashed in-flight idempotency row |
 | `elicitTtlSeconds` | int, `300` | HITL elicit-token lifetime |
+| `maintenance` | `{ enabled: true, intervalMinutes: 60 }` | Periodic `cache.db` sweep (row expiry + `event_log` retention) |
+| `plane` | `{ enabled: true, intervalMinutes: 240 }` | Sleep-time consolidation scheduler; only works with an inference gateway configured |
+| `toolFacade` | `{ mode: "triad" }` | Advertised tool surface — `triad` (default) / `domain` / `flat` |
+| `toolVisibility` | object (optional) | Hide/disable tools from the advertised surface |
 
 ## Vault entry (`vaults[]`)
 
@@ -40,14 +45,21 @@ One vault, default `none` auth (loopback only), Ollama embeddings. That is enoug
   "id": "primary",
   "name": "My Vault",
   "path": "/Users/me/vault",
+  "mode": "auto",
   "restApiUrl": "http://127.0.0.1:27124",
   "restApiKey": "<key from Local REST API plugin>",
+  "acl": { "readOnly": true },
   "bridges": { "timeoutMs": 5000 },
-  "plugins": { "forceEnabled": ["dataview"], "probeSkip": false }
+  "plugins": { "forceEnabled": ["dataview"], "probeSkip": false },
+  "workspace": { "traceFolder": ".obsidian-tc/traces" }
 }
 ```
 
+`mode` is `live | headless | auto` (auto probes the Local REST API once at startup). The optional per-vault `acl` overrides the root ACL for this vault (here: read-only); omit it to inherit the root default.
+
 ## Auth
+
+HS256 (shared secret):
 
 ```json
 "auth": {
@@ -57,21 +69,35 @@ One vault, default `none` auth (loopback only), Ollama embeddings. That is enoug
 }
 ```
 
-`mode` is `none | jwt`. A **fail-closed interlock** refuses to start when `transports.http.enabled && auth.mode === "none"` and the host is non-loopback — the server never serves an unauthenticated routable host. Full model in **[[Security and ACL]]**.
+Asymmetric (RS256 / ES256 / EdDSA) via a JWKS — inline `jwks` or a `jwksFile` loaded once at boot; `algorithms` is an allowlist (default `["RS256","ES256","EdDSA"]`), key rotation is `kid`-based:
 
-## ACL (global)
+```json
+"auth": {
+  "mode": "jwt",
+  "jwksFile": "/etc/obsidian-tc/jwks.json",
+  "algorithms": ["RS256", "EdDSA"]
+}
+```
+
+`mode` is `none | jwt`; in `jwt` mode supply **either** `jwtSecret` **or** a JWKS (`jwks` / `jwksFile`). A **fail-closed interlock** refuses to start when `transports.http.enabled && auth.mode === "none"` and the host is non-loopback — the server never serves an unauthenticated routable host. Full model in **[[Security and ACL]]**.
+
+## ACL (root + per-vault)
+
+The root `acl` is the inherited default; each `vaults[]` entry may carry its own `acl` block (same shape) to override it — so "write vault A, read-only vault B" works in one process.
 
 ```json
 "acl": {
   "readOnly": false,
   "defaultScopes": ["read:vault"],
   "rules": [{ "glob": "02-projects/**", "scopes": ["read:vault", "write:vault"] }],
+  "readPaths": ["**"],
   "writePaths": ["02-projects/**", "01-daily/**"],
-  "deletePaths": []
+  "deletePaths": [],
+  "strictReadDefault": false
 }
 ```
 
-`readOnly: true` is the **kill switch** — it short-circuits every write/delete to a `read_only_mode` error. `rules` are last-match-wins. Omitting `readPaths` / `writePaths` / `deletePaths` leaves that op kind unrestricted.
+`readOnly: true` is the **kill switch** — it short-circuits every write/delete to a `read_only_mode` error. `rules` are last-match-wins. Omitting `readPaths` / `writePaths` / `deletePaths` leaves that op kind unrestricted; set `strictReadDefault: true` to make an undefined `readPaths` fail **closed** on reads.
 
 ## Embeddings
 

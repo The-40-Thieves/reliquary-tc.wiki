@@ -50,11 +50,11 @@ Annotate the tool with **ACL / HITL / idempotency / rate-limit** metadata per th
 
 ## Pull requests
 
-Open against `main`. To merge: CI green (`ci-server`, `ci-plugin`, `ci-native` × 4 platforms, `ci-version`), one maintainer review, Conventional-Commit PR title (feeds the changelog), tests for new behavior, and docs updated when the change is user-visible.
+Open against `main`. To merge: CI green (`ci-server`, `ci-plugin`, `ci-native` × 8 platforms, `ci-version`), one maintainer review, Conventional-Commit PR title (feeds the changelog), tests for new behavior, and docs updated when the change is user-visible.
 
 ## Releases
 
-Maintainers run `bun run release <patch|minor|major>` (sets versions across every `package.json` + `server.json` + `manifest.json`, rolls the CHANGELOG, runs the version-coherence gate), open a release PR, then tag `v<x.y.z>`. `publish.yml` builds the 4-platform native matrix, publishes to npm, pushes the GHCR image, and drafts the GitHub Release. The plugin versions on its own cadence and is submitted separately to `obsidianmd/obsidian-releases`.
+Maintainers run `bun run release <patch|minor|major>` (sets versions across every `package.json` + `server.json` + `manifest.json`, rolls the CHANGELOG, runs the version-coherence gate), open a release PR, then tag `v<x.y.z>`. `publish.yml` builds the 8-platform native matrix (linux x64/arm64 gnu+musl, darwin x64/arm64, win x64/arm64), publishes to npm, pushes the GHCR image, and drafts the GitHub Release. The plugin versions on its own cadence and is submitted separately to `obsidianmd/obsidian-releases`.
 
 ## Getting help
 

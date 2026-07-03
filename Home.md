@@ -2,12 +2,12 @@
 
 **Obsidian Turbocharged** — the comprehensive, model-agnostic, agent-ready [Model Context Protocol](https://modelcontextprotocol.io) server for [Obsidian](https://obsidian.md). Built for both humans and autonomous agents. Multi-vault native. Pluggable embeddings. Works with local Ollama or cloud models.
 
-> **Status:** Shipped — **v1.0.2** (2026-06-21). The full G4 implementation (milestones M0–M7) is merged to `main`, published to npm as provenance-signed packages, with a container image at `ghcr.io/the-40-thieves/obsidian-tc`. The surface is **103 tools across 28 domains**. Licensed Apache-2.0.
+> **Status:** Shipped — **v1.3.1** (2026-07-03). The full G4 implementation (milestones M0–M7) is merged to `main`, published to npm as provenance-signed packages, with a container image at `ghcr.io/the-40-thieves/obsidian-tc`. The surface is **103 tools across 28 domains**. Licensed AGPL-3.0-only.
 
 ## Three pillars
 
 1. **Comprehensive.** ~103 tools covering every meaningful Obsidian operation, including native Bases (`.base`), Canvas, Excalidraw, and a deep set of plugin bridges. No other MCP exposes the full surface.
-2. **Safe by default.** JWT auth, folder ACLs, a global read-only kill switch, human-in-the-loop (HITL) confirmation on destructive operations, single-use idempotency keys, and per-class rate limiting.
+2. **Safe by default.** JWT auth (HS256 or asymmetric RS256/ES256/EdDSA via JWKS), root **and per-vault** folder ACLs, a global read-only kill switch, human-in-the-loop (HITL) confirmation on destructive operations, single-use idempotency keys, and per-class rate limiting.
 3. **Observable from day one.** OpenTelemetry traces, Prometheus metrics on `/metrics`, a CloudEvents spool, and structured event emission on every tool call.
 
 ## Quick start

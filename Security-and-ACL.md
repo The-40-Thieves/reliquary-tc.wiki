@@ -4,13 +4,15 @@ obsidian-tc is **safe by default**. Five mechanisms guard every tool call — au
 
 ## Authentication
 
-Two modes in v1.0: `none` and `jwt` (HS256, scopes in claims). OAuth/DCR is not in v1.0. A bad signature, expired token, or missing claim returns `acl_denied` — the server does **not** distinguish a bad token from no access, to avoid information leak.
+Two modes: `none` and `jwt`. JWT accepts **HS256** (shared `jwtSecret`) or **asymmetric RS256 / ES256 / EdDSA** verified against a JWKS — inline `jwks` or a file-loaded `jwksFile`, with an `algorithms` allowlist and `kid`-based key rotation. HS256 verifies only against the secret and asymmetric algs only against the JWKS, so the alg-confusion attack is structurally impossible. Full OAuth token issuance / DCR stays out of scope, but the HTTP transport advertises RFC 9728 Protected Resource Metadata when `auth.resource` + `authorizationServers` are set. A bad signature, expired token, or missing claim returns `acl_denied` — the server does **not** distinguish a bad token from no access, to avoid information leak.
 
 **Fail-closed interlock:** the config is refused at load when `transports.http.enabled && auth.mode === "none"` and the bind host is non-loopback. An unauthenticated server can never serve a routable host.
 
 ## Scopes and ACL
 
 Scopes are op-on-path: `read:vault`, `write:vault/02-projects/**`, `delete:vault/...`, `execute:<plugin>`, `admin`. The **ACL layer** parses each tool's declarative annotation (e.g. `acl: write on path`), resolves the resource against the vault's `readPaths` / `writePaths` / `deletePaths` globs, and matches it against the caller's scopes. `rules` are last-match-wins. The `inspect_acl` admin tool tests any `(vault, path, op, scopes)` tuple.
+
+The root `acl` is the inherited default; each `vaults[]` entry may carry its own `acl` block (same shape) to override it **per vault** — e.g. writable in vault A, read-only in vault B, enforced at dispatch in one process. Set `strictReadDefault: true` to make an undefined `readPaths` fail **closed** on reads.
 
 The scope check fires in the **ACL layer only** — never scattered across the 103 tool impls — so adding a scope class is a single parser change.
 

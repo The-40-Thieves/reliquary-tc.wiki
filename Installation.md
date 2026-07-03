@@ -21,22 +21,26 @@ npm install -g obsidian-tc
 obsidian-tc serve --vault /path/to/vault
 ```
 
-The install pulls a prebuilt native module for your platform from `optionalDependencies`. v1.0 ships four triples:
+The install pulls a prebuilt native module for your platform from `optionalDependencies`. Eight triples ship:
 
 ```
 @the-40-thieves/obsidian-tc-native-linux-x64-gnu
+@the-40-thieves/obsidian-tc-native-linux-arm64-gnu
+@the-40-thieves/obsidian-tc-native-linux-x64-musl
+@the-40-thieves/obsidian-tc-native-linux-arm64-musl
 @the-40-thieves/obsidian-tc-native-darwin-x64
 @the-40-thieves/obsidian-tc-native-darwin-arm64
 @the-40-thieves/obsidian-tc-native-win32-x64-msvc
+@the-40-thieves/obsidian-tc-native-win32-arm64-msvc
 ```
 
-Linux arm64 falls back to pure-JS (native prebuild deferred to v1.1).
+Any platform without a prebuild (or with `OBSIDIAN_TC_FORCE_JS_FALLBACK=1`) uses the pure-JS fallback automatically.
 
 ## Install via Docker
 
 ```bash
 docker run -v /path/to/vault:/vault \
-  ghcr.io/the-40-thieves/obsidian-tc:1.0.2 serve --http
+  ghcr.io/the-40-thieves/obsidian-tc:1.3.1 serve --http
 ```
 
 The native module is prebuilt into the image. The vault is bind-mounted; your Obsidian (with the companion + Local REST API plugins) runs on the host, not in the container. On Linux use `--network host` so the container can reach Obsidian's REST API plugin; on macOS/Windows map the port explicitly.
