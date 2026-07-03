@@ -14,9 +14,9 @@ Scopes are op-on-path: `read:vault`, `write:vault/02-projects/**`, `delete:vault
 
 The root `acl` is the inherited default; each `vaults[]` entry may carry its own `acl` block (same shape) to override it **per vault** — e.g. writable in vault A, read-only in vault B, enforced at dispatch in one process. Set `strictReadDefault: true` to make an undefined `readPaths` fail **closed** on reads.
 
-The scope check fires in the **ACL layer only** — never scattered across the 106 tool impls — so adding a scope class is a single parser change.
+The scope check fires in the **ACL layer only** — never scattered across the 105 tool impls — so adding a scope class is a single parser change.
 
-Path enforcement is inode-aware: an in-vault symlink pointing outside the vault is rejected by realpath canonicalization, and a **hard-linked** file (`st_nlink > 1`) is rejected under a folder ACL (a hard link aliases an inode realpath cannot dereference). Reads run on the opened fd.
+Path enforcement is inode-aware: an in-vault symlink pointing outside the vault is rejected by realpath canonicalization, and a **hard-linked** file (`st_nlink > 1`) is rejected under a folder ACL (a hard link aliases an inode realpath cannot dereference). Reads run on the opened fd. The .obsidian/.git/.trash default-deny folds case, so a case-variant control-directory path cannot evade it on a case-insensitive filesystem (Windows/macOS).
 
 ## Kill switch
 
@@ -24,7 +24,7 @@ Global `acl.readOnly: true` short-circuits every write/delete to a `read_only_mo
 
 ## Human-in-the-loop (HITL)
 
-Destructive or large operations require confirmation. A tripped tool returns an `elicit_required` error carrying an `elicit_token`; the client re-invokes the **same tool** with that token to proceed. Tokens are **single-use, 5-minute TTL, bound to `(vault, tool_name, args_hash, caller)`** — a token cannot authorize a different tool or different args, and replay returns `token_already_consumed`.
+Destructive or large operations require confirmation. A tripped tool returns an `elicit_required` error carrying an `elicit_token`; the client re-invokes the **same tool** with that token to proceed. Tokens are **single-use, 5-minute default TTL (configurable via `elicitTtlSeconds`), bound to `(vault, tool_name, args_hash, caller)`** — a token cannot authorize a different tool or different args, and replay returns `token_already_consumed`.
 
 This is a custom token pattern, **not** MCP's native `elicitation` capability, so it works with any MCP client.
 
