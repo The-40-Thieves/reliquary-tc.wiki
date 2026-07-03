@@ -34,7 +34,7 @@ Server runs on a remote host (with the vault co-located); clients connect over C
 
 ```bash
 docker run -v /path/to/vault:/vault \
-  ghcr.io/the-40-thieves/obsidian-tc:1.3.1 serve --http
+  ghcr.io/the-40-thieves/obsidian-tc:1.3.2 serve --http
 ```
 
 The native module is built into the image; the vault is bind-mounted. Obsidian (a GUI app with the companion + REST API plugins) runs on the **host**, not in the container, so the container must reach Obsidian's REST API port: `--network host` on Linux, or explicit port mapping on macOS/Windows.

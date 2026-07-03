@@ -40,7 +40,7 @@ Any platform without a prebuild (or with `OBSIDIAN_TC_FORCE_JS_FALLBACK=1`) uses
 
 ```bash
 docker run -v /path/to/vault:/vault \
-  ghcr.io/the-40-thieves/obsidian-tc:1.3.1 serve --http
+  ghcr.io/the-40-thieves/obsidian-tc:1.3.2 serve --http
 ```
 
 The native module is prebuilt into the image. The vault is bind-mounted; your Obsidian (with the companion + Local REST API plugins) runs on the host, not in the container. On Linux use `--network host` so the container can reach Obsidian's REST API plugin; on macOS/Windows map the port explicitly.
