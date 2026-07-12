@@ -50,7 +50,7 @@ Annotate the tool with **ACL / HITL / idempotency / rate-limit** metadata per th
 
 ## Pull requests
 
-Open against `main`. To merge: CI green (`ci-server`, `ci-plugin`, `ci-native` × 8 platforms, `ci-version`), one maintainer review, Conventional-Commit PR title (feeds the changelog), tests for new behavior, and docs updated when the change is user-visible.
+Open against `main`. To merge: CI green (`ci-server`, `ci-plugin`, `ci-native` × 8 platforms, `ci-version`, `ci-docs`, `ci-install-smoke`, plus the CodeQL security and Code Quality analyses), one maintainer review, Conventional-Commit PR title (feeds the changelog), tests for new behavior, and docs updated when the change is user-visible.
 
 ## Releases
 

@@ -14,7 +14,7 @@ Scopes are op-on-path: `read:vault`, `write:vault/02-projects/**`, `delete:vault
 
 The root `acl` is the inherited default; each `vaults[]` entry may carry its own `acl` block (same shape) to override it **per vault** — e.g. writable in vault A, read-only in vault B, enforced at dispatch in one process. Set `strictReadDefault: true` to make an undefined `readPaths` fail **closed** on reads.
 
-The scope check fires in the **ACL layer only** — never scattered across the 105 tool impls — so adding a scope class is a single parser change.
+The scope check fires in the **ACL layer only** — never scattered across the 141 tool impls — so adding a scope class is a single parser change.
 
 Path enforcement is inode-aware: an in-vault symlink pointing outside the vault is rejected by realpath canonicalization, and a **hard-linked** file (`st_nlink > 1`) is rejected under a folder ACL (a hard link aliases an inode realpath cannot dereference). Reads run on the opened fd. The .obsidian/.git/.trash default-deny folds case, so a case-variant control-directory path cannot evade it on a case-insensitive filesystem (Windows/macOS).
 
@@ -42,7 +42,11 @@ This is a custom token pattern, **not** MCP's native `elicitation` capability, s
 | `write_note` overwrite | required when overwriting a non-empty existing file |
 | `reset_vault_cache` | always required |
 
-Humans can raise thresholds for lower friction; agent sandboxes can lower them for tighter safety.
+Humans can raise thresholds for lower friction; agent sandboxes can lower them for tighter safety. **Execute-family tools sit on a hardcoded HITL floor** — `git_commit`, command execution, and bulk-destructive paths always require confirmation regardless of configured thresholds.
+
+## Write safety (compare-and-swap)
+
+Every note write exposes a `prev_hash` (compare-and-swap): pass the hash you last read, and the write is rejected with `concurrent_modification` if the note changed underneath you. This covers `write_note` (overwrite), `append_note`, and `update_frontmatter` — defense-in-depth for multi-writer setups. Optional by default; set `writes.requireCas: true` to make it mandatory on the destructive paths, which then fail closed when `prev_hash` is absent.
 
 ## Idempotency
 
