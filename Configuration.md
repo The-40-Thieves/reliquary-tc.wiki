@@ -28,9 +28,12 @@ One vault, default `none` auth (loopback only), local Ollama embeddings. `restAp
 | `retrieval` | `{ "rrfK": 10, "classRouter": false }` | RRF fusion constant (k=10 shipped after a measured sweep); the dark query-class router flag |
 | `experiential` | object (see below) | The quarantined work-memory tier's knobs |
 | `transports` | object | `stdio` (default on) and `http` (default off, loopback) |
-| `governor` | `{ "maxResponseBytes": 1048576 }` | Response size ceiling |
-| `throttle` | object | Per-class rate tiers + max concurrent writes/vault |
-| `observability` | object | `otel` / `prometheus` / `morgiana` / `retention` |
+| `governor` | `{ "maxResponseBytes": 1000000, "regexTimeoutMs": 2000 }` | Response size ceiling + regex worker-time budget (ReDoS guard) |
+| `writes` | `{ "requireCas": false }` | When true, destructive note writes REQUIRE `prev_hash` (compare-and-swap) and fail closed without it |
+| `snapshots` | `{ "enabled": false, "retention": 10 }` | Point-in-time snapshots of destructive writes so `restore_note` can roll back |
+| `bootstrap` | `{ "domains": [], "deepPaths": [], "maxPaths": 10 }` | Session-bootstrap routing table (signals → context notes; deep-mode phrases) |
+| `throttle` | object | Per-class rate tiers (read 600/100 … admin 5/1) + max concurrent writes/vault (16) |
+| `observability` | object | `traceDetail` / `tracesSampleRate` / `otel` / `prometheus` / `morgiana` / `retention` |
 | `toolFacade` | `{ "mode": "triad" }` | Advertised tool surface — `triad` (default) / `domain` / `flat` |
 | `toolVisibility` | object (optional) | Hide/disable tools from the advertised surface |
 | `plur` | object (optional) | plur read-proxy endpoint |
@@ -117,7 +120,7 @@ Asymmetric (RS256 / ES256 / EdDSA) via a JWKS — inline `jwks` or a `jwksFile` 
 }
 ```
 
-Providers: `ollama | openai | voyage | cohere`; each vault can use a different one. `chunkContext` (default **true**) embeds each chunk with its note title + heading breadcrumb — measured **+0.223 nDCG**; the first reconcile after enabling re-embeds in full.
+Providers: `ollama | openai | voyage | cohere | bge-m3` (the last targets a vLLM pooling server). `chunkContext` (default **true**) embeds each chunk with its note title + heading breadcrumb — measured **+0.223 nDCG**; the first reconcile after enabling re-embeds in full. Further knobs (local-runner robustness + model-specific behavior): `timeoutMs` (120000), `batchSize` (512), `maxBatchTokens` (2048 — keeps a batch inside a local runner's context), `concurrency` (4), `truncate` (false — Matryoshka/MRL truncation for wider models), `queryPrefix`/`documentPrefix` (`""` — instruct prefixes for models that require them; a document-prefix change needs a fresh `cacheDir`).
 
 ## Transports
 
@@ -135,9 +138,26 @@ Providers: `ollama | openai | voyage | cohere`; each vault can use a different o
 | `OBSIDIAN_TC_CONFIG` | Path to the JSON config |
 | `OBSIDIAN_TC_DEFAULT_VAULT` | Default vault id when several are configured |
 | `OBSIDIAN_TC_JWT_SECRET` | JWT signing secret (keeps it off disk) |
-| `OBSIDIAN_TC_GATEWAY_URL` | Optional inference gateway — powers rerank, `knowledge_challenge`, and the sleep-time plane; unset degrades gracefully |
+| `OBSIDIAN_TC_GATEWAY_URL` | Inference gateway base URL — enables the generative tier (see below); unset degrades gracefully |
+| `OBSIDIAN_TC_GATEWAY_TOKEN` | Optional gateway bearer (e.g. a LiteLLM key); never logged |
 | `OBSIDIAN_TC_PLUR_ENDPOINT` / `OBSIDIAN_TC_PLUR_TOKEN` | plur read-proxy endpoint + token |
 | `OBSIDIAN_TC_FORCE_JS_FALLBACK=1` | Force the pure-JS native fallback |
+| `OBSIDIAN_TC_DISABLE_FTS=1` | Disable the FTS5 index; lexical search uses the exhaustive fallback scanner (diagnostic) |
+| `OBSIDIAN_TC_PROFILE=1` | Emit startup/dispatch profiling timings to stderr (diagnostic) |
+
+## Inference gateway (generative tier)
+
+`reflect` synthesis, `knowledge_challenge`, the sleep-time `plane`, the episode
+evaluator's judge layer, and preference extraction route through one optional
+OpenAI-compatible endpoint by **role** — the engine requests model names `extract`,
+`synthesize`, `judge`. Wire it with the two env vars above; the recommended shape is
+a self-hosted **LiteLLM container** (digest-pinned, loopback-only, zero keys for an
+all-local Ollama-backed policy) whose config maps the three role aliases to real
+models. Swapping a role to a hosted model is a yaml edit + container restart —
+obsidian-tc never changes, and every derived note records the resolved
+`provider:model`. Absence is a supported state: `reflect` degrades to recall with
+`available: false` and the plane idles. Full recipe: the docs-site page
+`configuration/inference-gateway.md`.
 
 ## Multi-vault
 
