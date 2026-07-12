@@ -141,4 +141,4 @@ Providers: `ollama | openai | voyage | cohere`; each vault can use a different o
 
 ## Multi-vault
 
-Adding or removing a vault requires a restart. `reload_vault` re-reads an existing vault's config and applies non-destructive changes live; destructive changes (`path`, embeddings provider/model, `cacheDir`) emit `vault_config_dirty` and need an explicit `reset_vault_cache`. Per-vault isolation (separate SQLite DBs, traces, embeddings, ACL) is detailed in **[[Architecture]]**.
+Adding or removing a vault requires a restart. `reload_vault` re-reads and **validates** the on-disk config but the server keeps its startup config until restart — config changes (including `restApiUrl`/`restApiKey` and live/headless mode, which is resolved once at boot) take effect on the next server start. Per-vault isolation (separate SQLite DBs, traces, embeddings, ACL) is detailed in **[[Architecture]]**.
