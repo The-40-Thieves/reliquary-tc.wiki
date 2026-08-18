@@ -64,7 +64,7 @@ What `tools/list` advertises is controlled by `toolFacade.mode`: **`triad`** (de
 - **Domain 30: Obsidian Git bridge** — `git_status`, `git_diff`, `git_log`, `git_stage`, `git_commit` (execute-family HITL floor — commits always require human confirmation).
 - **Domain 31: Remotely Save bridge** — `remotely_save_status`, `remotely_save_trigger` (independent backup verification).
 - **Additions to existing domains** — snapshots/restore, vault health, `add_vault`, markdown tables, kanban, filesystem Excalidraw read.
-- **Offline CLI family** (not MCP tools — run against the same config + caches): `cluster`, `activation-recompute`, `citation-infer`, `contribution-report`, `prefetch`, `reflect`, `metrics`, `gaps`, `forget`. See the [server README](https://github.com/The-40-Thieves/obsidian-tc/blob/main/packages/server/README.md).
+- **Offline CLI family** (not MCP tools — run against the same config + caches): `cluster`, `activation-recompute`, `citation-infer`, `contribution-report`, `prefetch`, `reflect`, `metrics`, `gaps`, `forget`, `context-export`, `context-import`. See the [server README](https://github.com/The-40-Thieves/obsidian-tc/blob/main/packages/server/README.md).
 
 ## Degradation & errors
 
@@ -125,7 +125,7 @@ _163 tools. Access is a coarse hint; the required scopes are authoritative._
 | `get_attachment` | read | `read:attachments` | Read an attachment's bytes (base64) plus MIME type and size. Fails with invalid_input when the file exceeds max_bytes. |
 | `get_backlinks` | read | `read:notes` | Find every note that links to the given note, with source line/column. |
 | `get_entity` | read | `read:memory` | Read a memory entity by id, by type+name, or by unique name, with its observations and relations. Retired entities are hidden unless include_retired is set (THE-833). |
-| `get_index_status` | read | — | Search-index health at a glance: boot reconcile state, write-failure count, notes/FTS/vec readiness, and chunks_upserted from the last index_vault call. Read-only — self-diagnose before spending on an expensive search. |
+| `get_index_status` | read | — | Search-index health at a glance: boot reconcile state, write-failure count, notes/FTS/vec readiness, chunks_upserted from the last index_vault call, and in-flight progress while one is currently running. Read-only — self-diagnose before spending on an expensive search. |
 | `get_link_strength` | read | `read:notes` | Score the connection strength (0-1) between two notes from the link graph: direct edge, co-citation (shared inbound sources), shared outbound neighbors, and undirected graph distance. |
 | `get_metrics` | write | `admin:metrics` | Snapshot Prometheus-style metrics as structured JSON: per-(vault,tool,status) invocation counters and rate-limit-hit counters aggregated from the local event_log + live limiter, plus uptime/registered-vault/registered-tool gauges. Optionally filter to one vault. |
 | `get_note_tags` | read | `read:notes` | Get a note's tags, split into frontmatter, inline, and the combined set. |
