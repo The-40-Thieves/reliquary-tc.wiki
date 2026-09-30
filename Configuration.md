@@ -592,9 +592,9 @@ _Every key, type, default, and required flag — generated from the Zod schema. 
 |---|---|---|---|---|
 | `toolVisibility.allowed` | `array<string>` | — |  | Name allowlist: only these tools are listed. Absent lists all; an empty array lists none. |
 | `toolVisibility.disabled` | `array<string>` | `[]` |  | Tool names dropped from tools/list AND rejected at dispatch, so they behave as if unregistered. |
-| `toolVisibility.disabledTags` | `array<string>` | `[]` |  | Tags whose tools are hidden and rejected at dispatch. |
+| `toolVisibility.disabledTags` | `array<string>` | `[]` |  | Tags whose tools are hidden and rejected at dispatch. Same tag vocabulary as hiddenTags. |
 | `toolVisibility.hidden` | `array<string>` | `[]` |  | Tool names dropped from tools/list but still callable by name. A leaner default surface, NOT a security boundary. |
-| `toolVisibility.hiddenTags` | `array<string>` | `[]` |  | Tags whose tools are hidden from tools/list but remain callable. |
+| `toolVisibility.hiddenTags` | `array<string>` | `[]` |  | Tags whose tools are hidden from tools/list but remain callable. Tags come from the tool-tag vocabulary (for example `destructive`, `bulk`, `external-network`, `domain:git`); see Tool tags in the docs. |
 | `toolVisibility.requireReadOnly` | `boolean` | `false` |  | List only non-mutating tools. Mutation is derived from each tool's required scopes, so no per-tool annotation is needed. Hides rather than rejects. |
 
 ### `transports`
