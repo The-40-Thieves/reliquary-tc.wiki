@@ -639,6 +639,8 @@ _Every key, type, default, and required flag — generated from the Zod schema. 
 | `vaults[].plugins.forceDisabled` | `array<string>` | `[]` |  | Plugin ids to treat as missing regardless of what the probe finds. |
 | `vaults[].plugins.forceEnabled` | `array<string>` | `[]` |  | Plugin ids to treat as installed and enabled regardless of what the probe finds. |
 | `vaults[].plugins.probeSkip` | `boolean` | `false` |  | Skip the startup plugin probe entirely, making forceEnabled/forceDisabled the sole source of truth. The seam CI uses to assert tool behaviour without a live Obsidian. |
+| `vaults[].reflect.citationStyle` | `enum(numeric\|wikilink)` | — |  | Default `citation_style` for reflect on this vault when the call omits it. "numeric" keeps the [n] markers; "wikilink" renders each [n] as [[path]] in the answer and in a persisted note. Unset means numeric. |
+| `vaults[].reflect.detail` | `enum(concise\|standard\|thorough)` | — |  | Default `detail` for reflect on this vault when the call omits it: how much the synthesis says. Unset means concise. |
 | `vaults[].restApiKey` | `string` | — |  | Bearer token for the Local REST API. Secret — never logged or echoed in a tool result. |
 | `vaults[].restApiUrl` | `string` | — |  | Base URL of this vault's Obsidian Local REST API, used for live-mode bridge calls. |
 | `vaults[].workspace.traceFolder` | `string` | `".obsidian-tc/traces"` |  | Vault-relative folder for append-only JSONL session traces. Defaults to a dot-folder so traces stay out of Obsidian's graph view. |
