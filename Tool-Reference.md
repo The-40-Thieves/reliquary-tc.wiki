@@ -77,7 +77,7 @@ Every error also carries a **`recovery`** string: bounded next-step guidance for
 _Auto-generated from the tool registry — the exhaustive, always-current list. Run `bun run docgen:render`; do not hand-edit between the markers._
 
 <!-- BEGIN GENERATED: tools -->
-_173 tools. Access is a coarse hint; the required scopes are authoritative. Profile is which `toolFacade.profile` value(s) make the tool visible/callable — see [Tool profile](https://obsidian-tc.the40thieves.io/tools/#tool-profile)._
+_174 tools. Access is a coarse hint; the required scopes are authoritative. Profile is which `toolFacade.profile` value(s) make the tool visible/callable — see [Tool profile](https://obsidian-tc.the40thieves.io/tools/#tool-profile)._
 
 | Tool | Access | Profile | Scopes | Description |
 |---|---|---|---|---|
@@ -234,6 +234,7 @@ _173 tools. Access is a coarse hint; the required scopes are authoritative. Prof
 | [`sort_table_by_column`](https://obsidian-tc.the40thieves.io/tools/reference/sort_table_by_column/) | write | full only | `write:notes` | Sort a GFM table's data rows by a column (index or header name), ascending or descending, optionally numeric. |
 | [`start_session`](https://obsidian-tc.the40thieves.io/tools/reference/start_session/) | write | core, full | `write:workspace` | Begin a workspace memory session: a SQLite row plus an append-only JSONL trace file. |
 | [`suggest_links`](https://obsidian-tc.the40thieves.io/tools/reference/suggest_links/) | read | full only | `read:notes` | Suggest notes to link a given note to, from the link graph (co-citation with the note's inbound sources + 2-hop outbound neighbors), excluding notes it already links to. Graph-based (no embeddings). |
+| [`suggest_tags`](https://obsidian-tc.the40thieves.io/tools/reference/suggest_tags/) | read | full only | `read:notes` | Suggest tags for a note, preferring the vault's existing tag vocabulary. Asks the calling client's own model over MCP sampling when the client supports it (`source: client-sampled`; the note text is sent to that client only); otherwise falls back to a deterministic match against existing tags (`source: heuristic`). Read-only: apply a suggestion with add_tag. Domain: metadata. |
 | [`tasks_filter`](https://obsidian-tc.the40thieves.io/tools/reference/tasks_filter/) | read | full only | `read:tasks` | Run a Tasks-plugin filter expression (its DSL) via the companion bridge, with optional grouping/sorting. Requires the Tasks plugin; if it is unavailable, use list_tasks for native status/priority/tag/due filtering. |
 | [`trigger_quickadd`](https://obsidian-tc.the40thieves.io/tools/reference/trigger_quickadd/) | write | full only | `execute:quickadd` | Fire a QuickAdd action by name. Always requires human confirmation (execute:quickadd is a HITL floor): actions can create or modify notes broadly and run macros. |
 | [`unlink_entities`](https://obsidian-tc.the40thieves.io/tools/reference/unlink_entities/) | write | core, full | `write:memory` | Remove a typed relation between two memory entities — the inverse of link_entities. Removes only the named (source, target, relation_type) edge and leaves every other relation intact; re-materializes the source's [[links]]. A no-op (removed: false) when the relation didn't exist. |
