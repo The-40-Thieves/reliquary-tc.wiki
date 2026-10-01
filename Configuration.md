@@ -403,7 +403,7 @@ _Every key, type, default, and required flag — generated from the Zod schema. 
 | `observability.otel.detail` | `enum(root\|children\|verbose)` | `"root"` |  | Span detail per tool call. "root": one span per request (default, no extra cost). "children": adds a span per pipeline stage (input_parse, auth_check, policy_eval, idempotency, rate_limit, hitl_check, acl_eval, tool_impl, output_serialize). "verbose": also one span per batch item and per SQLite transaction, capped at 64 child spans per request. Spans carry structured error codes only, never note content, paths or secrets. |
 | `observability.otel.endpoint` | `string` | — |  | OTLP collector endpoint. OpenTelemetry export is a no-op until this is set. |
 | `observability.otel.headers` | `record` | `{}` |  | Extra headers sent with OTLP exports, e.g. an auth token. Values may be secret. |
-| `observability.prometheus.bind` | `string` | `"127.0.0.1"` |  | Bind address for the scrape endpoint. Loopback by default — /metrics is unauthenticated. |
+| `observability.prometheus.bind` | `string` | `"127.0.0.1"` |  | Bind address for the scrape endpoint. Loopback by default. /metrics is open only under auth.mode none on a loopback bind; under jwt or oidc it needs an admin:metrics bearer on every bind. |
 | `observability.prometheus.enabled` | `boolean` | `false` |  | Serve the Prometheus /metrics endpoint. |
 | `observability.prometheus.port` | `number` | `9464` |  | Port for the Prometheus scrape endpoint. |
 | `observability.retention.eventLogDays` | `number` | `30` |  | Days of event_log rows kept by the maintenance sweep. The morgiana event spool has its own bounds, spoolRetentionDays and spoolMaxBytes. |
