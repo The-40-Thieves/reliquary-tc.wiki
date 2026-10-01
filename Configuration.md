@@ -36,6 +36,7 @@ One vault, default `none` auth (loopback only), local Ollama embeddings. `restAp
 | `observability` | object | `otel` / `prometheus` / `morgiana` / `retention` (`retention` bounds `event_log` rows, trace files and the morgiana spool) |
 | `toolFacade` | `{ "mode": "triad" }` | Advertised tool surface — `triad` (default) / `domain` / `flat` |
 | `toolVisibility` | object (optional) | Hide/disable tools from the advertised surface |
+| `tools` | `{ "defaults": { "responseFormat": "detailed" } }` | Per-call output shape: `tools.defaults.responseFormat` is the `response_format` (`concise` / `detailed`) a call gets when it names neither `response_format` nor the legacy `verbosity`. See [[Tool Reference]] |
 | `plur` | object (optional) | plur read-proxy endpoint |
 | `maintenance` | `{ "enabled": true, "intervalMinutes": 60 }` | Periodic `cache.db` sweep |
 | `plane` | `{ "enabled": false, "intervalMinutes": 240 }` | Sleep-time consolidation scheduler; **opt-in** — set `plane.enabled: true` to run it; only does work with an inference gateway configured, and a gateway-configured deployment that never sets this key gets a boot-time notice |
@@ -587,6 +588,12 @@ _Every key, type, default, and required flag — generated from the Zod schema. 
 | `toolFacade.explainAutoMode` | `boolean` | `false` |  | Only meaningful when mode is "auto". Explain the auto-mode decision without changing it: one structured `toolFacade.explain` log line per resolution (client name, matched rule, chosen mode) and `server_health`'s `toolFacade.explanation` for the calling client. Default false. |
 | `toolFacade.mode` | `enum(triad\|domain\|flat\|auto)` | `"triad"` |  | Which surface tools/list advertises: `triad` exposes three meta-tools (find/describe/call_capability), `domain` about a dozen domain meta-tools, `flat` the full tool surface, `auto` picks one of the three per connecting client from its observed clientInfo.name (see `autoClients`). Every registered tool stays callable by name in every mode. |
 | `toolFacade.profile` | `enum(full\|core)` | `"full"` |  | Which tools are visible/callable for this process — registration itself is unaffected (every tool is always registered). "full" (the default) leaves every tool visible/callable, unchanged from today. "core" is an opt-in, smaller curated surface. Orthogonal to `mode`: `mode` picks what a session is ADVERTISED, `profile` picks what is CALLABLE. A tool `core` hides answers describe_capability/call_capability with a `capability_hidden` error rather than a silent failure. |
+
+### `tools`
+
+| Key | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `tools.defaults.responseFormat` | `enum(concise\|detailed)` | `"detailed"` |  | Default response_format for a tool call that sets neither `response_format` nor the legacy `verbosity` alias. Shipped default "detailed" (unchanged output); set "concise" once to cut the output of every tool that supports response_format, without each agent passing the parameter. |
 
 ### `toolVisibility`
 
