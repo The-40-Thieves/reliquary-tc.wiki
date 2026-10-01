@@ -443,6 +443,15 @@ _Every key, type, default, and required flag — generated from the Zod schema. 
 | `plur.endpoint` | `string` | — |  | Base URL of the plur read API. When absent (and no `command` is set) the plur tools degrade to plugin_missing with NO network call. |
 | `plur.timeoutMs` | `number` | `5000` |  | Timeout in ms for a plur read call. |
 
+### `provenance`
+
+| Key | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `provenance.enabled` | `boolean` | `true` |  | Record one provenance row per committed mutating tool call: tool, vault, the paths it named with sha256 digests before and after (never content), timestamp, principal, session, client and claimed model/project/agent/machine, each field tagged verified or self_reported. Rows are hash-chained per vault and signed with the auth registry's EdDSA key when one is active. Verify with `obsidian-tc provenance verify`. |
+| `provenance.host.label` | `string` | — |  | The host id recorded when mode is "label". Required in that mode. |
+| `provenance.host.mode` | `enum(hashed\|label)` | `"hashed"` |  | "hashed" (default) records a stable digest of this machine's hostname, so rows correlate without naming the host. "label" records `label` verbatim. |
+| `provenance.retentionDays` | `number` | — |  | Days a provenance row is kept before the maintenance sweep prunes it. ABSENT (the default) keeps rows forever: this is an audit trail, and pruning it is an explicit decision. Pruning removes a contiguous prefix and moves a signed anchor up to the last row dropped, so the remaining chain still verifies. |
+
 ### `ranking`
 
 | Key | Type | Default | Required | Description |
