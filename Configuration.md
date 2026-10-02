@@ -672,6 +672,7 @@ _Every key, type, default, and required flag — generated from the Zod schema. 
 | `vaults[].reflect.detail` | `enum(concise\|standard\|thorough)` | — |  | Default `detail` for reflect on this vault when the call omits it: how much the synthesis says. Unset means concise. |
 | `vaults[].restApiKey` | `string` | — |  | Bearer token for the Local REST API. Secret — never logged or echoed in a tool result. |
 | `vaults[].restApiUrl` | `string` | — |  | Base URL of this vault's Obsidian Local REST API, used for live-mode bridge calls. |
+| `vaults[].wiki.folder` | `string` | — | **yes** | Vault-relative folder that holds this vault's LLM wiki, written `wiki` or `notes/wiki` (no leading or trailing slash; `.`, `/`, an absolute path and `..` are rejected). A `SCHEMA.md` in it declares the page types, the frontmatter each type requires and the allowed property vocabulary; draft_wiki_page proposes pages in this folder and commit_wiki_page only writes new pages inside it. Creating a page there needs no confirmation (snapshots and restore_note are the undo). Absent means the vault has no wiki folder: draft_wiki_page then applies no schema and commit_wiki_page refuses. |
 | `vaults[].workspace.traceFolder` | `string` | `".obsidian-tc/traces"` |  | Vault-relative folder for append-only JSONL session traces. Defaults to a dot-folder so traces stay out of Obsidian's graph view. |
 
 ### `watch`
