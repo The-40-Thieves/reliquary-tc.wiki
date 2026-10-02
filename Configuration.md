@@ -395,6 +395,8 @@ _Every key, type, default, and required flag — generated from the Zod schema. 
 | `maintenance.wikiLint.enabled` | `boolean` | `false` |  | Run the lint_wiki checks on a schedule and log a one-line summary per vault (proposal counts by kind). Read-only: it never edits a note and never blocks a write; call lint_wiki for the proposals themselves. Off by default. Also requires maintenance.enabled. |
 | `maintenance.wikiLint.folder` | `string` | — |  | Lint only this vault-relative folder (applied to every vault). Absent lints the whole vault. |
 | `maintenance.wikiLint.intervalHours` | `number` | `24` |  | Hours between scheduled lint passes. |
+| `maintenance.wikiLint.judge` | `boolean` | `false` |  | Have the scheduled pass ask the wikiJudge LLM about each near-duplicate pair and log the verdict counts. Off by default: it spends gateway judge calls. Needs a configured gateway and wikiJudge.maxCallsPerDay above 0. |
+| `maintenance.wikiLint.judgeMaxCalls` | `number` | `20` |  | Per-run cap on judge calls made by the scheduled pass (cached verdicts are free and do not count). Pairs beyond it stay unjudged until a later run. |
 | `maintenance.wikiLint.maxNotes` | `number` | `1500` |  | Cap on notes compared pairwise by the near-duplicate check; its cost grows with the square of this. |
 
 ### `observability`
@@ -678,6 +680,16 @@ _Every key, type, default, and required flag — generated from the Zod schema. 
 |---|---|---|---|---|
 | `watch.debounceMs` | `number` | `500` |  | Quiet period before a burst of filesystem events is flushed. One editor save emits several events and a sync pass emits one per file; this coalesces both into a single reindex per path. Raising it delays pickup, lowering it costs redundant reindex passes during a large sync. |
 | `watch.enabled` | `boolean` | `true` |  | Watch each vault root and reindex notes changed outside the server (sync clients, git pull, an editor on the host). Active on ALL platforms including Windows: the watch root is resolved with realpathSync.native first, which is what the earlier Windows crash actually needed (libuv aborts when an 8.3 short path disagrees with the long-form filenames its events carry). Turn OFF for a vault on a filesystem with no usable change notification (some network mounts) or to cap inotify usage on a very large vault; index_vault then remains the only way changes are picked up. |
+
+### `wikiJudge`
+
+| Key | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `wikiJudge.enabled` | `boolean` | `false` |  | Whether find_existing_page runs the judge when its `judge` argument is omitted. A call can still pass judge=true or judge=false. Needs a configured gateway; without one the judge never runs. The judge only ever resolves AMBIGUOUS candidates, never overrides exact name, alias or wikidata evidence, never blocks a write, and any failure leaves the verdict ambiguous. |
+| `wikiJudge.maxCallsPerDay` | `number` | `200` |  | Most gateway judge calls per UTC day across every caller (a failed call counts). 0 disables the judge. Cached verdicts do not count. Over the cap, verdicts stay ambiguous. |
+| `wikiJudge.maxCallsPerRequest` | `number` | `3` |  | Most candidates one find_existing_page call sends to the judge (top-ranked first). Cached verdicts do not count. |
+| `wikiJudge.maxNoteChars` | `number` | `2400` |  | Most characters of each page (opening text, after frontmatter) sent to the judge, so one call has a bounded size. A longer page is cut here; the topic string is cut to the same length. |
+| `wikiJudge.timeoutMs` | `number` | `15000` |  | Per-call wait for the judge. On timeout the request to the gateway is cancelled, the candidate stays ambiguous and the tool answers without it. The call still counts against maxCallsPerDay. |
 
 ### `writes`
 
