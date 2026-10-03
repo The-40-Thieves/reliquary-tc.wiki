@@ -11,7 +11,7 @@
 |---|---|
 | **Version** | `1.31.8` |
 | **Tools** | 180 governed capabilities (advertised via the 3-tool facade), all visible/callable by default (`toolFacade.profile: "full"`); 101 with the opt-in `profile: "core"` |
-| **Config keys** | 322 |
+| **Config keys** | 324 |
 | **Golden set** | 250 queries, statistical ship rule on every ranking change |
 | **Retrieval** | contextual chunk enrichment +0.223 nDCG, defaults on |
 | **MCP spec** | [2025-11-25](https://modelcontextprotocol.io/specification/2025-11-25) |

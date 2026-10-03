@@ -398,6 +398,8 @@ _Every key, type, default, and required flag — generated from the Zod schema. 
 | `maintenance.wikiLint.judge` | `boolean` | `true` |  | Have the scheduled pass ask the wikiJudge LLM about each near-duplicate pair and log the verdict counts. On by default, but it only runs when a judge is configured (a gateway, or wikiJudge.provider typesafe) and wikiJudge.maxCallsPerDay is above 0; it spends judge calls, bounded by judgeMaxCalls and that daily cap. Set false to turn it off. |
 | `maintenance.wikiLint.judgeMaxCalls` | `number` | `20` |  | Per-run cap on judge calls made by the scheduled pass (cached verdicts are free and do not count). Pairs beyond it stay unjudged until a later run. |
 | `maintenance.wikiLint.maxNotes` | `number` | `1500` |  | Cap on notes compared pairwise by the near-duplicate check; its cost grows with the square of this. |
+| `maintenance.wikiPages.enabled` | `boolean` | `false` |  | Regenerate every wiki folder's generated index.md (the pages grouped by their SCHEMA.md type) and log.md (an append-only projection of the write provenance chain) on a schedule, as commit_wiki_page does after each write. Writes inside vaults[].wiki.folder only, never over a hand-edited or foreign index.md/log.md (lint_wiki reports those), never in a read-only vault, and lists only paths readable without any rule-scope. Off by default. Also requires maintenance.enabled. |
+| `maintenance.wikiPages.intervalHours` | `number` | `6` |  | Hours between scheduled regeneration passes. |
 
 ### `observability`
 
