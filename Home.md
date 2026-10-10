@@ -10,7 +10,7 @@
 | | |
 |---|---|
 | **Version** | `1.32.0` |
-| **Tools** | 182 governed capabilities (advertised via the 3-tool facade), all visible/callable by default (`toolFacade.profile: "full"`); 103 with the opt-in `profile: "core"` |
+| **Tools** | 183 governed capabilities (advertised via the 3-tool facade), all visible/callable by default (`toolFacade.profile: "full"`); 104 with the opt-in `profile: "core"` |
 | **Config keys** | 356 |
 | **Golden set** | 250 queries, statistical ship rule on every ranking change |
 | **Retrieval** | contextual chunk enrichment +0.223 nDCG, defaults on |
