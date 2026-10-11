@@ -525,6 +525,12 @@ _Every key, type, default, and required flag — generated from the Zod schema. 
 | `reranker.provider` | `string` | — | **yes** | Reranker backend name, resolved against the provider registry at startup. Built-ins: cohere-compatible (any Cohere-format /rerank endpoint), model-tier (the BGE cross-encoder, configured via embeddings.modelTier.full), gateway (the inference gateway passthrough), local (a bundled, fully offline cross-encoder — no gateway or Python service required; requires the optional @the-40-thieves/obsidian-tc-reranker-local package, and is also tried AUTOMATICALLY — no need to set provider: 'local' explicitly — when this whole block is left unset, model-tier is not configured, and no gateway URL is configured either), and the profile-gated module. |
 | `reranker.timeoutMs` | `number` | — |  | Timeout in ms for a single rerank request. Ignored — and refused at boot if set — by model-tier, which uses embeddings.timeoutMs instead. |
 
+### `resources`
+
+| Key | Type | Default | Required | Description |
+|---|---|---|---|---|
+| `resources.boundVaultOnly` | `boolean` | `false` |  | When true, a trusted (stdio) caller's note resources stay confined to the server's default vault, as before: resources/read refuses any other vault and resources/list lists only the default vault's notes. When false (the default), resources/read and resources/list serve every registered vault the caller may read, each under that vault's own folder ACL, and a refusal in another vault answers as a missing note. A vault-bound caller (an HTTP token) is confined to its own vault either way. |
+
 ### `retrieval`
 
 | Key | Type | Default | Required | Description |
