@@ -752,5 +752,5 @@ _Every key, type, default, and required flag — generated from the Zod schema. 
 | Key | Type | Default | Required | Description |
 |---|---|---|---|---|
 | `writes.maxAttachmentBytes` | `number` | `25000000` |  | Ceiling in decoded bytes on one write_attachment payload, enforced from the base64 length before anything is decoded. The payload travels inline as base64 (about 4/3 of this in the request), so lower it if an MCP client or reverse proxy in front of the server limits message size. The server enforces no request-body limit of its own beyond this cap. |
-| `writes.requireCas` | `boolean` | `false` |  | Require a prev_hash (compare-and-swap) on overwriting writes and on appends to an existing note, failing closed with invalid_input when absent so a stale hash cannot silently clobber. |
+| `writes.requireCas` | `boolean` | `false` |  | Require a prev_hash (compare-and-swap) on write_note overwrites of an existing note and on append_note and patch_note (including patch_active_file) to an existing note, failing closed with invalid_input when absent so a stale hash cannot silently clobber. |
 <!-- END GENERATED: config -->
