@@ -9,7 +9,7 @@
 <!-- BEGIN GENERATED: stats -->
 | | |
 |---|---|
-| **Version** | `2.0.0` |
+| **Version** | `2.0.1` |
 | **Tools** | 185 governed capabilities (advertised via the 3-tool facade), all visible/callable by default (`toolFacade.profile: "full"`); 105 with the opt-in `profile: "core"` |
 | **Config keys** | 366 |
 | **Golden set** | 250 queries, statistical ship rule on every ranking change |
@@ -18,7 +18,7 @@
 | **License** | Apache-2.0 |
 <!-- END GENERATED: stats -->
 
-> **Status:** Shipped — **v2.0.0**. Published to npm as provenance-signed packages, with a container image at `ghcr.io/the-40-thieves/reliquary-tc:2.0.0`, a one-click `.mcpb` bundle, and standalone binaries. The surface is **the full tool set across every domain**, advertised by default through a three-tool facade. Licensed **Apache-2.0** (releases up to 1.34.x: AGPL-3.0-only).
+> **Status:** Shipped — **v2.0.1**. Published to npm as provenance-signed packages, with a container image at `ghcr.io/the-40-thieves/reliquary-tc:2.0.1`, a one-click `.mcpb` bundle, and standalone binaries. The surface is **the full tool set across every domain**, advertised by default through a three-tool facade. Licensed **Apache-2.0** (releases up to 1.34.x: AGPL-3.0-only).
 
 ## Three pillars
 
